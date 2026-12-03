@@ -13,7 +13,7 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
 
-const SALON_ID = "1431429269430472775";
+const SALON_ID = "1511790738860540034";
 
 client.once("clientReady", () => {
   console.log(`OCSR Assistant IA connecté : ${client.user.tag}`);
