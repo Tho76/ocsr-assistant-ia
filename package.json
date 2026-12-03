@@ -1,0 +1,13 @@
+{
+  "name": "ocsr-assistant-ia",
+  "version": "1.0.0",
+  "description": "Assistant IA Discord de l'OCSR",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "latest",
+    "openai": "latest"
+  }
+} 
