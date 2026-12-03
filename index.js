@@ -1,4 +1,3 @@
-
 const { Client, GatewayIntentBits } = require("discord.js");
 const OpenAI = require("openai");
 
@@ -16,11 +15,13 @@ const openai = new OpenAI({
 
 const SALON_ID = "1431429269430472775";
 
-client.once("ready", () => {
+client.once("clientReady", () => {
   console.log(`OCSR Assistant IA connecté : ${client.user.tag}`);
 });
 
 client.on("messageCreate", async (message) => {
+  console.log("Message reçu :", message.content, "Salon :", message.channelId);
+
   if (message.author.bot) return;
   if (message.channelId !== SALON_ID) return;
 
