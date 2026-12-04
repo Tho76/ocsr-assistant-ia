@@ -2,16 +2,14 @@
 const { Client, GatewayIntentBits } = require("discord.js");
 const OpenAI = require("openai");
 
-// Vérification des variables Railway
 if (!process.env.DISCORD_TOKEN) {
-  throw new Error("La variable DISCORD_TOKEN est manquante.");
+  throw new Error("DISCORD_TOKEN manquant.");
 }
 
 if (!process.env.OPENAI_API_KEY) {
-  throw new Error("La variable OPENAI_API_KEY est manquante.");
+  throw new Error("OPENAI_API_KEY manquante.");
 }
 
-// Connexion Discord
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -20,77 +18,98 @@ const client = new Client({
   ]
 });
 
-// Connexion OpenAI
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
 
-// Identifiant du salon IA
 const SALON_ID = "1265591397164257290";
+const DELAI = 5 * 60 * 1000;
 
-// Quand le bot est connecté
-client.once("clientReady", (bot) => {
-  console.log(`OCSR Assistant IA connecté : ${bot.user.tag}`);
+let messagesEnAttente = [];
+let timer = null;
+let traitementEnCours = false;
+
+client.once("clientReady", () => {
+  console.log(`OCSR Assistant IA connecté : ${client.user.tag}`);
 });
 
-// Gestion des erreurs Discord
-client.on("error", (error) => {
-  console.error("Erreur Discord :", error.message);
-});
-
-// Réception des messages
 client.on("messageCreate", async (message) => {
   if (message.author.bot) return;
   if (message.channelId !== SALON_ID) return;
 
-  const question = message.content.trim();
-  if (!question) return;
+  const contenu = message.content.trim();
+  if (!contenu) return;
 
-  console.log("Message reçu dans le salon IA.");
+  messagesEnAttente.push({
+    auteur: message.author.username,
+    contenu: contenu,
+    message: message
+  });
+
+  console.log("Message ajouté à la discussion.");
+
+  if (!timer && !traitementEnCours) {
+    timer = setTimeout(repondreDiscussion, DELAI);
+    console.log("Réponse prévue dans 5 minutes.");
+  }
+});
+
+async function repondreDiscussion() {
+  timer = null;
+
+  if (traitementEnCours || messagesEnAttente.length === 0) return;
+
+  traitementEnCours = true;
+
+  const discussion = messagesEnAttente;
+  messagesEnAttente = [];
+
+  const dernierMessage = discussion[discussion.length - 1].message;
+
+  const historique = discussion.map((m) =>
+    `${m.auteur} : ${m.contenu}`
+  ).join("\n");
 
   try {
-    await message.channel.sendTyping();
+    await dernierMessage.channel.sendTyping();
 
     const response = await openai.responses.create({
       model: "gpt-5.5",
-      instructions: `Tu es l'assistant IA officiel de l'OCSR
-(Olympic Club des Sourds de Rouen).
+      instructions: `Tu es l'assistant IA officiel de l'OCSR,
+Olympic Club des Sourds de Rouen.
 
-Tu réponds en français, simplement, clairement et avec bienveillance.
-Tu aides les membres sur le sport, le futsal, le baby-foot,
-la pétanque, le padel, le badminton et le fonctionnement associatif.
+Tu réponds en français, simplement et clairement.
+Tu aides sur le futsal, le baby-foot, la pétanque,
+le padel, le badminton et la vie associative.
 
-N'invente jamais une règle ou une information concernant le club.
-Si tu ne sais pas, dis-le.`,
-      input: question
+Tu reçois plusieurs messages d'une discussion.
+Comprends le contexte et réponds principalement
+à la dernière intervention.
+Ne répète pas inutilement les réponses déjà données.
+N'invente jamais d'informations.`,
+      input: historique
     });
 
-    const answer =
-      response.output_text ||
-      "Désolé, je n'ai pas réussi à formuler une réponse.";
+    const reponse = response.output_text ||
+      "Je n'ai pas réussi à formuler une réponse.";
 
-    await message.reply({
-      content: answer.slice(0, 1900),
+    await dernierMessage.reply({
+      content: reponse.slice(0, 1900),
       allowedMentions: { repliedUser: false }
     });
 
-    console.log("Réponse IA envoyée.");
+    console.log("Réponse envoyée.");
 
   } catch (error) {
     console.error("Erreur IA :", error.message);
 
-    try {
-      await message.reply(
-        "Désolé, je rencontre un problème technique. Réessaie plus tard."
-      );
-    } catch (discordError) {
-      console.error("Impossible d'envoyer le message :", discordError.message);
+  } finally {
+    traitementEnCours = false;
+
+    if (messagesEnAttente.length > 0 && !timer) {
+      timer = setTimeout(repondreDiscussion, DELAI);
     }
   }
-});
+}
 
-// Connexion du bot
-client.login(process.env.DISCORD_TOKEN).catch((error) => {
-  console.error("Erreur de connexion du bot :", error.message);
-  process.exit(1);
-});
+client.login(process.env.DISCORD_TOKEN);
