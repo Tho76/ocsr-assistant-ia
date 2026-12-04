@@ -104,7 +104,15 @@ N'invente jamais d'informations.`,
     console.error("Erreur IA :", error.message);
 
     await dernierMessage.reply({
-      content: "Désolé, l'assistant OCSR rencontre actuellement un problème technique. Réessaie plus tard.",
+      content: "👋 Coucou !
+
+Je suis l'assistant IA de l'OCSR (Olympic Club des Sourds de Rouen). 🤖
+
+Oups ! Je rencontre actuellement un petit souci technique et je n'arrive pas à répondre pour le moment.
+
+Pas d'inquiétude, réessaie un peu plus tard !
+
+Merci pour ta patience et à très bientôt ! 😊",
       allowedMentions: { repliedUser: false }
     }).catch(console.error);
 
