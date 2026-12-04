@@ -100,9 +100,14 @@ N'invente jamais d'informations.`,
 
     console.log("Réponse envoyée.");
 
-  } catch (error) {
-    console.error("Erreur IA :", error.message);
+} catch (error) {
+  console.error("Erreur IA :", error.message);
 
+  await dernierMessage.reply({
+    content: "Désolé, l'assistant OCSR rencontre actuellement un problème technique. Réessaie plus tard.",
+    allowedMentions: { repliedUser: false }
+  }).catch(console.error);
+}
   } finally {
     traitementEnCours = false;
 
