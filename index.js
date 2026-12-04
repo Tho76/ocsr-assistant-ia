@@ -44,10 +44,5 @@ client.on("messageCreate", async (message) => {
       allowedMentions: { repliedUser: false }
     });
 
-  } catch (error) {
-    console.error("Erreur IA :", error);
-    await message.reply("Désolé, je rencontre un problème technique. Réessaie plus tard.");
-  }
-});
 
 client.login(process.env.DISCORD_TOKEN);
