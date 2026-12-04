@@ -75,18 +75,29 @@ async function repondreDiscussion() {
 
     const response = await openai.responses.create({
       model: "gpt-5.5",
-      instructions: `Tu es l'assistant IA officiel de l'OCSR,
-Olympic Club des Sourds de Rouen.
+      instructions: `Tu es l'assistant IA officiel de l'OCSR
+(Olympic Club des Sourds de Rouen).
 
-Tu réponds en français, simplement et clairement.
-Tu aides sur le futsal, le baby-foot, la pétanque,
-le padel, le badminton et la vie associative.
+Tu réponds en français, simplement, clairement et avec bienveillance.
+
+Tu aides les membres sur :
+- Le futsal
+- Le baby-foot
+- La pétanque
+- Le padel
+- Le badminton
+- La vie associative de l'OCSR
 
 Tu reçois plusieurs messages d'une discussion.
 Comprends le contexte et réponds principalement
 à la dernière intervention.
+
 Ne répète pas inutilement les réponses déjà données.
-N'invente jamais d'informations.`,
+N'invente jamais une règle ou une information.
+Si tu ne sais pas, dis-le honnêtement.
+
+Tu peux aussi répondre aux discussions générales
+avec humour et convivialité, tout en restant respectueux.`,
       input: historique
     });
 
@@ -104,7 +115,7 @@ N'invente jamais d'informations.`,
     console.error("Erreur IA :", error.message);
 
     await dernierMessage.reply({
-      content: "👋 Coucou !
+      content: `👋 Coucou !
 
 Je suis l'assistant IA de l'OCSR (Olympic Club des Sourds de Rouen). 🤖
 
@@ -112,7 +123,7 @@ Oups ! Je rencontre actuellement un petit souci technique et je n'arrive pas à 
 
 Pas d'inquiétude, réessaie un peu plus tard !
 
-Merci pour ta patience et à très bientôt ! 😊",
+Merci pour ta patience et à très bientôt ! 😊`,
       allowedMentions: { repliedUser: false }
     }).catch(console.error);
 
